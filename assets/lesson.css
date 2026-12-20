@@ -1,0 +1,60 @@
+/* 듣기 자료 페이지 */
+:root{--s0:#fdf1f4;--s1:#eef5fd;--c0:#c2185b;--c1:#1565c0;--act:#f0b400;--bar:#ffffffee}
+@media (prefers-color-scheme:dark){:root{--s0:#2a1820;--s1:#14213a;--c0:#ff6fa3;--c1:#6cb6ff;--act:#e3b341;--bar:#161b22ee}}
+body.lesson{padding-bottom:84px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tabs button{font-family:inherit;font-size:15px;font-weight:700;height:42px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.hero p{font-size:14.5px;color:var(--mut);margin:10px 0}
+.hero .cast{font-size:14.5px;margin:8px 0}
+.hero .cast .ts,.hint{font-size:12.5px;color:var(--mut);font-weight:400}
+.sp0c{color:var(--c0)}.sp1c{color:var(--c1)}
+.pane{display:none}.pane.on{display:block}
+.fsz{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:13.5px;font-weight:600;height:32px;padding:0 14px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:#0c1620}}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:6px 0 4px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+.opts input{width:18px;height:18px;accent-color:var(--blue)}
+.jump{width:100%;font:inherit;font-size:14.5px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0 10px;margin:6px 0 4px}
+#lines{font-size:calc(16px * var(--z,1))}
+#lines h2.secT{font-size:16px;scroll-margin-top:110px}
+.line{display:flex;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:6px;cursor:pointer;border:2px solid transparent;-webkit-tap-highlight-color:transparent;scroll-margin-top:120px}
+.line.sp0{background:var(--s0)}.line.sp1{background:var(--s1)}
+.line.active{border-color:var(--act);box-shadow:0 0 0 3px color-mix(in srgb,var(--act) 30%,transparent)}
+.line .who{flex:0 0 40px;font-weight:700;font-size:13px;display:flex;flex-direction:column}
+.sp0 .who{color:var(--c0)}.sp1 .who{color:var(--c1)}
+.line .ts{font-weight:400;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.line .txt{min-width:0;flex:1}
+.line .es{font-weight:600;font-size:1em;line-height:2.1}
+.line.active .es::before{content:"▶ ";color:var(--act)}
+.line .ko{color:var(--mut);font-size:.9em;margin-top:2px}
+rt{font-size:.55em;font-weight:400;color:var(--mut)}
+body.nopy rt{display:none}body.nopy .line .es{line-height:1.6}
+body.noko .line .ko{display:none}
+body.hideja .line .es{filter:blur(7px);user-select:none}
+body.hideja .line .es:active{filter:none}
+body.kara .line.active .u.on{color:var(--red)}
+
+/* 재생 바 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.ctrl{display:flex;align-items:center;gap:8px}
+.ib{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;width:30px;height:30px;font-size:11px;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
+.ib.play{background:var(--blue);border-color:var(--blue);color:#fff;width:36px;height:36px;font-size:13px}
+.time{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--mut);flex:0 0 auto;min-width:34px;text-align:center}
+#seek{flex:1;min-width:0;accent-color:var(--blue);height:18px;margin:0;cursor:pointer}
+.rate{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;height:30px;padding:0 4px;flex:0 0 auto}
+
+/* 질문 · 단어장 */
+.pane h2.secT:first-child{margin-top:18px}
+.vtools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.vtools button{font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.vtools button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.vgroup h3{font-size:15px;margin:20px 0 6px}
+.vrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
+.vrow .w{font-weight:700;flex:1 1 45%;line-height:2}
+.vrow .m{flex:1 1 55%;color:var(--mut);font-size:14.5px}
+body.hidemean .vrow:not(.peek) .m{color:transparent;background:var(--line);border-radius:6px}

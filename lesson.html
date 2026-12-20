@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>듣기 자료 · 일어수다방</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇯🇵</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body class="lesson">
+<div class="topbar"><div class="wrap">
+  <div class="row"><a class="back" id="backLink" href="index.html">‹ 🇯🇵 일어수다방</a><div class="ttl" id="ttl"></div></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="listen" aria-selected="true">🎧 듣기</button>
+    <button role="tab" data-tab="talk" aria-selected="false">💬 질문</button>
+    <button role="tab" data-tab="vocab" aria-selected="false">📝 단어장</button>
+  </div>
+</div></div>
+<div class="wrap">
+  <div class="hero" id="hero"><p class="empty">불러오는 중…</p></div>
+
+  <section class="pane on" id="pane-listen">
+    <div class="fsz">글자 크기 <div class="seg" id="fseg"><button data-z="1" aria-pressed="true">보통</button><button data-z="1.15" aria-pressed="false">크게</button><button data-z="1.3" aria-pressed="false">아주 크게</button></div></div>
+    <div class="opts">
+      <label><input type="checkbox" id="optPy" checked> 후리가나 보기</label>
+      <label><input type="checkbox" id="optKo" checked> 한국어 번역 보기</label>
+      <label><input type="checkbox" id="optHide"> 日本語 가리기 (청취 연습)</label>
+      <label><input type="checkbox" id="optKara" checked> 읽는 글자 빨간색 표시</label>
+      <label><input type="checkbox" id="optScroll" checked> 재생 위치 자동 스크롤</label>
+      <label><input type="checkbox" id="optLoop"> 현재 문장 반복</label>
+    </div>
+    <select class="jump" id="jump" aria-label="구간 이동"></select>
+    <div id="lines"></div>
+  </section>
+
+  <section class="pane" id="pane-talk"></section>
+  <section class="pane" id="pane-vocab"></section>
+</div>
+
+<div class="bar" id="bar"><div class="wrap">
+  <div class="ctrl">
+    <button class="ib" id="prev" aria-label="이전 문장">⏮</button>
+    <button class="ib play" id="play" aria-label="재생">▶</button>
+    <button class="ib" id="next" aria-label="다음 문장">⏭</button>
+    <span class="time" id="curT">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치">
+    <span class="time" id="durT">0:00</span>
+    <select class="rate" id="rate" aria-label="재생 속도">
+      <option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
+    </select>
+  </div>
+</div></div>
+<audio id="au" preload="metadata"></audio>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/lesson.js"></script>
+</body>
+</html>

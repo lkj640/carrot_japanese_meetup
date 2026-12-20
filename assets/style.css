@@ -92,17 +92,3 @@ h2.secT{font-size:16px;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px s
 .audio .t{font-weight:700;font-size:14.5px;margin-bottom:6px}
 .audio audio{width:100%;display:block;height:40px}
 
-/* 스크립트 */
-.opt{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);cursor:pointer;margin:2px 2px 8px}
-.opt input{width:18px;height:18px;accent-color:var(--red)}
-.script h3{font-size:14.5px;margin:20px 2px 8px}
-.script h3 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:4px}
-.script .line{display:flex;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:6px;cursor:pointer;border:2px solid transparent;-webkit-tap-highlight-color:transparent}
-.script .line.A{background:var(--red-soft)}.script .line.B{background:var(--blue-soft)}
-.script .line.active{border-color:var(--yel)}
-.script .who{flex:0 0 34px;font-weight:800;font-size:13px;display:flex;flex-direction:column}
-.script .A .who{color:var(--red)}.script .B .who{color:var(--blue)}
-.script .who small{font-weight:400;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
-.script .jl{display:block;font-weight:600}
-.script .kl{display:block;color:var(--mut);font-size:14.5px;margin-top:2px}
-.script.noko .kl{display:none}

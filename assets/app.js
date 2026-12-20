@@ -24,25 +24,8 @@ const topicsBlock = (m, label) => m.topics ? `<div class="sub">${label}</div><ul
 const qsBlock = m => m.questions ? `<ol class="qs">${m.questions.map(q => `<li>${esc(q[0])}${q[1] ? `<small>${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>${m.questionsNote ? `<p class="empty" style="padding:4px 2px">${esc(m.questionsNote)}</p>` : ''}` : '';
 const linksBlock = m => m.links ? `<div class="mats">${m.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="em">${l.em || '🔗'}</span><span><span class="t">${esc(l.t)}</span><br><span class="dd">${esc(l.d || l.url)}</span></span></a>`).join('')}</div>` : '';
 
-const audioBlock = m => m.audio ? `<div class="audio"><div class="t">🎧 ${esc(m.audio.t)}</div><audio controls preload="none" src="${esc(m.audio.src)}"></audio></div>` : '';
-
-const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const scriptBlock = m => m.script ? `<h2 class="secT" id="script">📜 스크립트</h2>
-  <p class="empty" style="padding:0 2px 6px">${esc(m.scriptNote || '')} 문장을 누르면 그 부분부터 재생돼요.</p>
-  <label class="opt"><input type="checkbox" id="koToggle" checked> 한국어 번역 보기</label>
-  <div class="script">${m.script.map(l => `${l[4] ? `<h3>${esc(l[4])} <small>${mmss(l[0])}</small></h3>` : ''}<div class="line ${l[1]}" data-t="${l[0]}"><span class="who">${l[1]}<small>${mmss(l[0])}</small></span><span><span class="jl">${esc(l[2])}</span><span class="kl">${esc(l[3])}</span></span></div>`).join('')}</div>` : '';
-function wireScript() {
-  const a = document.querySelector('.audio audio'), box = document.querySelector('.script');
-  if (!box) return;
-  const lines = [...box.querySelectorAll('.line')];
-  document.getElementById('koToggle').addEventListener('change', e => box.classList.toggle('noko', !e.target.checked));
-  if (!a) return;
-  box.addEventListener('click', e => { const l = e.target.closest('.line'); if (!l) return; a.currentTime = +l.dataset.t; a.play(); });
-  a.addEventListener('timeupdate', () => {
-    let cur = null; lines.forEach(l => { if (+l.dataset.t <= a.currentTime + 0.05) cur = l; });
-    lines.forEach(l => l.classList.toggle('active', l === cur));
-  });
-}
+const lessonBtn = m => m.lesson ? `<a class="btn primary" href="lesson.html?d=${m.d}#listen">🎧 스크립트 보며 듣기</a>` : '';
+const audioBlock = m => m.lesson ? '' : m.audio ? `<div class="audio"><div class="t">🎧 ${esc(m.audio.t)}</div><audio controls preload="none" src="${esc(m.audio.src)}"></audio></div>` : '';
 
 /* 첫 화면 */
 function renderHome() {
@@ -65,9 +48,9 @@ function renderHome() {
       ${audioBlock(next)}
       ${next.questions ? `<div class="sub">이야기해 볼 질문</div><ol class="topics">${next.questions.map(q => `<li>${esc(q[0])}</li>`).join('')}</ol>` : ''}
       <div class="btns">
-        ${!main && next.script ? `<a class="btn primary" href="meeting.html?d=${next.d}#script">📜 스크립트 보며 듣기</a>` : ''}
+        ${!main ? lessonBtn(next) : ''}
         ${main ? `<a class="btn primary" href="${esc(main.url)}" target="_blank" rel="noopener">🎧 예습 자료 듣기</a>` : ''}
-        <a class="btn ghost" href="meeting.html?d=${next.d}"${main || next.script ? '' : ' style="grid-column:1/-1"'}>📋 모임 상세 보기</a>
+        <a class="btn ghost" href="meeting.html?d=${next.d}"${main || next.lesson ? '' : ' style="grid-column:1/-1"'}>📋 모임 상세 보기</a>
       </div>
     </section>`;
   } else {
@@ -138,12 +121,9 @@ function renderMeeting() {
       ${infoBlock(m)}
       ${m.msg ? `<div class="msg">${esc(m.msg)}</div>` : ''}
     </section>
-    ${m.links || m.audio ? `<h2 class="secT">🎧 모임 자료</h2>${audioBlock(m)}${linksBlock(m)}` : ''}
-    ${scriptBlock(m)}
+    ${m.links || m.audio ? `<h2 class="secT">🎧 모임 자료</h2>${lessonBtn(m)}${audioBlock(m)}${linksBlock(m)}` : ''}
     ${m.questions ? `<h2 class="secT">💬 이야기한 질문</h2>${qsBlock(m)}`.replace('이야기한', upcoming ? '이야기해 볼' : '이야기한') : ''}
     ${m.topics ? `<h2 class="secT">🧩 ${upcoming ? '자료에서 다루는 내용' : '진행 내용'}</h2><ul class="topics" style="font-size:15px">${m.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     ${m.body ? `<h2 class="secT">📝 당근 공지 원문</h2><p class="empty" style="padding:0 2px 8px">「${esc(m.title)}」</p><pre class="orig">${esc(m.body)}</pre>` : ''}
     <div class="pn">${nav(older, 'prev', '‹ 이전')}${nav(newer, 'next', '다음 ›')}</div>`;
-  wireScript();
-  if (location.hash === '#script') { const t = document.getElementById('script'); if (t) t.scrollIntoView(); }
 }
