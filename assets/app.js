@@ -16,13 +16,15 @@ function infoBlock(m) {
   return `<dl class="info">
     <dt>📅 일시</dt><dd>${fmt(m.d)} ${esc(m.time)}</dd>
     ${m.place ? `<dt>📍 장소</dt><dd><a href="${mapUrl(m.place)}" target="_blank" rel="noopener">${esc(m.place)}</a>${m.placeNote ? `<small>${esc(m.placeNote)}</small>` : ''}</dd>` : ''}
-    <dt>🙋 진행</dt><dd>${esc(m.host)}</dd>
+    ${m.host ? `<dt>🙋 진행</dt><dd>${esc(m.host)}</dd>` : ''}
     ${m.people ? `<dt>👥 참여</dt><dd>${esc(m.people)}</dd>` : ''}
   </dl>`;
 }
 const topicsBlock = (m, label) => m.topics ? `<div class="sub">${label}</div><ul class="topics">${m.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
 const qsBlock = m => m.questions ? `<ol class="qs">${m.questions.map(q => `<li>${esc(q[0])}${q[1] ? `<small>${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>${m.questionsNote ? `<p class="empty" style="padding:4px 2px">${esc(m.questionsNote)}</p>` : ''}` : '';
 const linksBlock = m => m.links ? `<div class="mats">${m.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="em">${l.em || '🔗'}</span><span><span class="t">${esc(l.t)}</span><br><span class="dd">${esc(l.d || l.url)}</span></span></a>`).join('')}</div>` : '';
+
+const audioBlock = m => m.audio ? `<div class="audio"><div class="t">🎧 ${esc(m.audio.t)}</div><audio controls preload="none" src="${esc(m.audio.src)}"></audio></div>` : '';
 
 /* 첫 화면 */
 function renderHome() {
@@ -42,7 +44,8 @@ function renderHome() {
       ${infoBlock(next)}
       ${next.msg ? `<div class="msg">${esc(next.msg)}</div>` : ''}
       ${topicsBlock(next, '이번 주 자료에서 다루는 내용')}
-      ${next.questions ? `<div class="sub">이야기해 볼 질문</div><ul class="topics">${next.questions.map(q => `<li>${esc(q[0])}</li>`).join('')}</ul>` : ''}
+      ${audioBlock(next)}
+      ${next.questions ? `<div class="sub">이야기해 볼 질문</div><ol class="topics">${next.questions.map(q => `<li>${esc(q[0])}</li>`).join('')}</ol>` : ''}
       <div class="btns">
         ${main ? `<a class="btn primary" href="${esc(main.url)}" target="_blank" rel="noopener">🎧 예습 자료 듣기</a>` : ''}
         <a class="btn ghost" href="meeting.html?d=${next.d}"${main ? '' : ' style="grid-column:1/-1"'}>📋 모임 상세 보기</a>
@@ -65,14 +68,14 @@ function renderHome() {
       <button data-f="all" aria-pressed="true">전체 ${past.length}</button>
       <button data-f="topic" aria-pressed="false">주제·게임 ${past.filter(m => m.type !== 'free').length}</button>
       <button data-f="free" aria-pressed="false">프리토킹 ${past.filter(m => m.type === 'free').length}</button>
-      <button data-f="mat" aria-pressed="false">🎧 자료 있음 ${past.filter(m => m.links).length}</button>
+      <button data-f="mat" aria-pressed="false">🎧 자료 있음 ${past.filter(m => m.links || m.audio).length}</button>
     </div>
     <div id="list"></div>`;
   app.innerHTML = html;
 
   const list = document.getElementById('list');
   const draw = f => {
-    const rows = past.filter(m => f === 'all' || (f === 'topic' && m.type !== 'free') || (f === 'free' && m.type === 'free') || (f === 'mat' && m.links));
+    const rows = past.filter(m => f === 'all' || (f === 'topic' && m.type !== 'free') || (f === 'free' && m.type === 'free') || (f === 'mat' && (m.links || m.audio)));
     if (!rows.length) { list.innerHTML = '<p class="empty">해당하는 모임이 없어요.</p>'; return; }
     let out = '', cur = '';
     rows.forEach(m => {
@@ -81,7 +84,7 @@ function renderHome() {
       out += `<a class="mitem ${m.type}" href="meeting.html?d=${m.d}">
         <span class="em">${m.em}</span>
         <span class="b">
-          <span class="d">${fmt(m.d)} ${esc(m.time)} · ${esc(m.host)} ${typeChip(m)}${m.links ? '<span class="chip red">🎧 자료</span>' : ''}</span>
+          <span class="d">${fmt(m.d)} ${esc(m.time)}${m.host ? ' · ' + esc(m.host) : ''} ${typeChip(m)}${m.links || m.audio ? '<span class="chip red">🎧 자료</span>' : ''}</span>
           <div class="t">${esc(m.ko)}</div>
           <div class="s">${esc(m.ja || m.title)}</div>
         </span>
@@ -116,7 +119,7 @@ function renderMeeting() {
       ${infoBlock(m)}
       ${m.msg ? `<div class="msg">${esc(m.msg)}</div>` : ''}
     </section>
-    ${m.links ? `<h2 class="secT">🎧 모임 자료</h2>${linksBlock(m)}` : ''}
+    ${m.links || m.audio ? `<h2 class="secT">🎧 모임 자료</h2>${audioBlock(m)}${linksBlock(m)}` : ''}
     ${m.questions ? `<h2 class="secT">💬 이야기한 질문</h2>${qsBlock(m)}`.replace('이야기한', upcoming ? '이야기해 볼' : '이야기한') : ''}
     ${m.topics ? `<h2 class="secT">🧩 ${upcoming ? '자료에서 다루는 내용' : '진행 내용'}</h2><ul class="topics" style="font-size:15px">${m.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     ${m.body ? `<h2 class="secT">📝 당근 공지 원문</h2><p class="empty" style="padding:0 2px 8px">「${esc(m.title)}」</p><pre class="orig">${esc(m.body)}</pre>` : ''}

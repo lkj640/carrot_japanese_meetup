@@ -86,3 +86,8 @@ h2.secT{font-size:16px;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px s
 .pn a small{display:block;color:var(--mut);font-size:12px}
 .pn a span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn a.next{text-align:right}
+
+/* 음성 자료 */
+.audio{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+.audio .t{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.audio audio{width:100%;display:block;height:40px}
