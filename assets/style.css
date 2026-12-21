@@ -21,7 +21,7 @@ header.site p{margin:4px 0 0;color:var(--mut);font-size:14px}
 @media (prefers-color-scheme:dark){.chip.yel{color:var(--yel)}.chip.red{color:#1a0a0e}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 
-/* 공지 */
+/* お知らせ */
 .notice{border:2px solid var(--red)}
 .notice .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .notice .dday{font-weight:800;color:var(--red);font-size:15px}
@@ -40,13 +40,13 @@ header.site p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--fg)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 
-/* 요약 숫자 */
+/* 集計 */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
 .stat b{display:block;font-size:22px;letter-spacing:-.5px}
 .stat span{font-size:12.5px;color:var(--mut)}
 
-/* 목록 */
+/* 一覧 */
 h3.sec{font-size:16px;margin:26px 2px 6px;color:var(--mut);font-weight:700}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .filters button{font:inherit;font-size:13.5px;font-weight:700;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
@@ -65,7 +65,7 @@ h3.sec{font-size:16px;margin:26px 2px 6px;color:var(--mut);font-weight:700}
 .empty{color:var(--mut);font-size:14.5px;padding:20px 4px}
 footer{color:var(--mut);font-size:12.5px;padding:20px 0 40px;border-top:1px solid var(--line);margin-top:28px}
 
-/* 모임 상세 */
+/* 集まりの詳細 */
 .topbar{border-bottom:1px solid var(--line)}
 .topbar .row{display:flex;align-items:center;gap:10px;height:52px}
 .topbar a.back{text-decoration:none;font-size:15px;font-weight:600;color:var(--fg);padding:8px 8px 8px 0;white-space:nowrap}
@@ -87,7 +87,7 @@ h2.secT{font-size:16px;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px s
 .pn a span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn a.next{text-align:right}
 
-/* 음성 자료 */
+/* 音声資料 */
 .audio{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
 .audio .t{font-weight:700;font-size:14.5px;margin-bottom:6px}
 .audio audio{width:100%;display:block;height:40px}

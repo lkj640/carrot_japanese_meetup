@@ -1,4 +1,4 @@
-/* 듣기 자료 페이지 */
+/* リスニングページ */
 :root{--s0:#fdf1f4;--s1:#eef5fd;--c0:#c2185b;--c1:#1565c0;--act:#f0b400;--bar:#ffffffee}
 @media (prefers-color-scheme:dark){:root{--s0:#2a1820;--s1:#14213a;--c0:#ff6fa3;--c1:#6cb6ff;--act:#e3b341;--bar:#161b22ee}}
 body.lesson{padding-bottom:84px}
@@ -39,7 +39,7 @@ body.hideja .line .es{filter:blur(7px);user-select:none}
 body.hideja .line .es:active{filter:none}
 body.kara .line.active .u.on{color:var(--red)}
 
-/* 재생 바 */
+/* 再生バー */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .ctrl{display:flex;align-items:center;gap:8px}
 .ib{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;width:30px;height:30px;font-size:11px;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
@@ -48,7 +48,7 @@ body.kara .line.active .u.on{color:var(--red)}
 #seek{flex:1;min-width:0;accent-color:var(--blue);height:18px;margin:0;cursor:pointer}
 .rate{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;height:30px;padding:0 4px;flex:0 0 auto}
 
-/* 질문 · 단어장 */
+/* 質問 · 単語帳 */
 .pane h2.secT:first-child{margin-top:18px}
 .vtools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .vtools button{font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
@@ -58,3 +58,5 @@ body.kara .line.active .u.on{color:var(--red)}
 .vrow .w{font-weight:700;flex:1 1 45%;line-height:2}
 .vrow .m{flex:1 1 55%;color:var(--mut);font-size:14.5px}
 body.hidemean .vrow:not(.peek) .m{color:transparent;background:var(--line);border-radius:6px}
+
+body.noko .qs small.ko{display:none}

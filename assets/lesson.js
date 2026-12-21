@@ -1,16 +1,16 @@
-/* 듣기 자료 페이지: lesson.html?d=YYYY-MM-DD → assets/lesson-YYYY-MM-DD.js 를 불러와 그립니다. */
+/* リスニングページ: lesson.html?d=YYYY-MM-DD → assets/lesson-YYYY-MM-DD.js を読み込んで描画します。 */
 (() => {
   const $ = id => document.getElementById(id);
   const d = new URLSearchParams(location.search).get('d') || '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('hero').innerHTML = '<p class="empty">자료를 찾을 수 없어요. <a href="index.html">홈으로</a></p>'; return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('hero').innerHTML = '<p class="empty">資料が見つかりません。<a href="index.html">ホームへ</a></p>'; return; }
   const s = document.createElement('script');
   s.src = `assets/lesson-${d}.js`;
   s.onload = () => init(window.LESSON);
-  s.onerror = () => { $('hero').innerHTML = '<p class="empty">이 모임에는 듣기 자료가 없어요. <a href="index.html">홈으로</a></p>'; };
+  s.onerror = () => { $('hero').innerHTML = '<p class="empty">この集まりにはリスニング資料がありません。<a href="index.html">ホームへ</a></p>'; };
   document.head.appendChild(s);
 
   const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-  // 漢字{よみ} → <ruby>. units=true 이면 글자 단위 span 으로 감싸 읽는 위치를 표시할 수 있게 합니다.
+  // 漢字{よみ} → <ruby>。units=true なら1文字ずつ span で包み、読んでいる位置を表示できるようにします。
   function ruby(text, units) {
     const re = /([一-龯々ヶ]+)\{([^}]+)\}/g;
     let out = '', last = 0, m;
@@ -29,16 +29,16 @@
     const au = $('au');
     au.src = L.audio;
     document.title = `${L.title} · ${fmt(L.d)} · ${SITE.name}`;
-    $('ttl').textContent = `${fmt(L.d)} 모임 · ${L.src}`;
+    $('ttl').textContent = `${fmt(L.d)}の集まり · ${L.src}`;
     $('backLink').href = `meeting.html?d=${L.d}`;
-    $('backLink').textContent = '‹ 모임 공지';
+    $('backLink').textContent = '‹ 集まりのお知らせ';
 
     $('hero').innerHTML = `<div class="chips"><span class="chip yel">${esc(L.src)}</span><span class="chip">${esc(L.level)}</span><span class="chip">⏱ ${esc(L.dur)}</span></div>
       <h1>${L.em} ${esc(L.title)}</h1><div class="ja" lang="ja">${esc(L.ja)}</div>
       <p>${esc(L.summary)}</p>
-      <div class="cast">출연: <b class="sp0c">${esc(L.cast[0])}</b> · <b class="sp1c">${esc(L.cast[1])}</b> <span class="ts">※ 화자 구분은 대화 맥락 기준 · 자동 받아쓰기를 다듬은 스크립트</span></div>`;
+      <div class="cast">出演：<b class="sp0c">${esc(L.cast[0])}</b> · <b class="sp1c">${esc(L.cast[1])}</b> <span class="ts">※ 話者の区別は会話の流れによる推定 · 自動書き起こしを整えたスクリプト</span></div>`;
 
-    // 듣기
+    // リスニング
     let html = '', si = 0;
     L.lines.forEach((l, i) => {
       while (si < L.secs.length && L.secs[si][1] <= l[0] + 0.01) {
@@ -48,7 +48,7 @@
         <div class="txt"><div class="es" lang="ja">${ruby(l[2], true)}</div><div class="ko">${esc(l[3])}</div></div></div>`;
     });
     $('lines').innerHTML = html;
-    $('jump').innerHTML = '<option value="">📍 구간으로 이동…</option>' + L.secs.map((x, i) => `<option value="${i}">${mmss(x[1])} · ${esc(x[0])}</option>`).join('');
+    $('jump').innerHTML = '<option value="">📍 区間へ移動…</option>' + L.secs.map((x, i) => `<option value="${i}">${mmss(x[1])} · ${esc(x[0])}</option>`).join('');
     const els = [...document.querySelectorAll('.line')];
     const units = els.map(e => [...e.querySelectorAll('.u')]);
     const T = L.lines.map(l => l[0]);
@@ -104,7 +104,7 @@
       if (e.code === 'ArrowRight') seekTo(cur + 1, !au.paused);
     });
 
-    // 보기 옵션
+    // 表示オプション
     const bind = (id, cls, invert) => { const f = () => document.body.classList.toggle(cls, invert ? !$(id).checked : $(id).checked); $(id).addEventListener('change', f); f(); };
     bind('optPy', 'nopy', true); bind('optKo', 'noko', true); bind('optHide', 'hideja'); bind('optKara', 'kara');
     $('fseg').addEventListener('click', e => {
@@ -113,19 +113,19 @@
       $('lines').style.setProperty('--z', b.dataset.z);
     });
 
-    // 질문
+    // 質問
     const qs = meeting && meeting.questions;
-    $('pane-talk').innerHTML = qs ? `<h2 class="secT">💬 모임에서 이야기할 질문 ${qs.length}개</h2>
-      <ol class="qs">${qs.map(q => `<li lang="ja">${esc(q[0])}${q[1] ? `<small lang="ko">${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>` : '<p class="empty">등록된 질문이 없어요.</p>';
+    $('pane-talk').innerHTML = qs ? `<h2 class="secT">💬 集まりで話す質問 ${qs.length}個</h2>
+      <ol class="qs">${qs.map((q, i) => `<li lang="ja">${esc(q[0])}${L.qko && L.qko[i] ? `<small class="ko" lang="ko">${esc(L.qko[i])}</small>` : q[1] ? `<small>${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>` : '<p class="empty">登録された質問はありません。</p>';
 
-    // 단어장
-    $('pane-vocab').innerHTML = `<div class="vtools"><button id="vHide" aria-pressed="false">뜻 가리기</button></div>
-      <p class="empty" style="padding:0 2px">뜻을 가린 상태에서는 단어를 누르면 뜻이 보여요.</p>` +
+    // 単語帳
+    $('pane-vocab').innerHTML = `<div class="vtools"><button id="vHide" aria-pressed="false">意味を隠す</button></div>
+      <p class="empty" style="padding:0 2px">意味(韓国語)を隠した状態では、単語を押すと意味が見えます。</p>` +
       L.vocab.map(g => `<div class="vgroup"><h3>${esc(g[0])}</h3>${g[1].map(v => `<div class="vrow"><span class="w" lang="ja">${ruby(v[0])}</span><span class="m">${esc(v[1])}</span></div>`).join('')}</div>`).join('');
     $('vHide').addEventListener('click', e => { const on = document.body.classList.toggle('hidemean'); e.target.setAttribute('aria-pressed', on); document.querySelectorAll('.vrow.peek').forEach(r => r.classList.remove('peek')); });
     $('pane-vocab').addEventListener('click', e => { const r = e.target.closest('.vrow'); if (r) r.classList.toggle('peek'); });
 
-    // 탭
+    // タブ
     const show = name => {
       if (!document.getElementById('pane-' + name)) name = 'listen';
       document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
