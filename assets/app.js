@@ -24,6 +24,7 @@ const topicsBlock = (m, label) => m.topics ? `<div class="sub">${label}</div><ul
 const qsBlock = m => m.questions ? `<ol class="qs">${m.questions.map(q => `<li>${esc(q[0])}${q[1] ? `<small>${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>${m.questionsNote ? `<p class="empty" style="padding:4px 2px">${esc(m.questionsNote)}</p>` : ''}` : '';
 const linksBlock = m => m.links ? `<div class="mats">${m.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="em">${l.em || '🔗'}</span><span><span class="t">${esc(l.t)}</span><br><span class="dd">${esc(l.d || l.url)}</span></span></a>`).join('')}</div>` : '';
 
+const imgBlock = m => m.img ? `<img class="mimg" src="${esc(m.img.src)}" alt="${esc(m.img.alt)}" width="1200" height="1200">` : '';
 const lessonBtn = m => m.lesson ? `<a class="btn primary" href="lesson.html?d=${m.d}#listen">🎧 スクリプトを見ながら聞く</a>` : '';
 const audioBlock = m => m.lesson ? '' : m.audio ? `<div class="audio"><div class="t">🎧 ${esc(m.audio.t)}</div><audio controls preload="none" src="${esc(m.audio.src)}"></audio></div>` : '';
 
@@ -42,6 +43,7 @@ function renderHome() {
       ${typeChip(next)}
       <h2>${next.em} ${esc(next.name)}</h2>
       ${next.ja ? `<div class="ja">${esc(next.ja)}</div>` : ''}
+      ${imgBlock(next)}
       ${infoBlock(next)}
       ${next.msg ? `<div class="msg">${esc(next.msg)}</div>` : ''}
       ${topicsBlock(next, '今週の資料で扱う内容')}
@@ -118,6 +120,7 @@ function renderMeeting() {
       <div class="chips">${upcoming ? `<span class="chip red">📢 開催予定 ${dday(m.d)}</span>` : '<span class="chip gray">終了した集まり</span>'}${typeChip(m)}</div>
       <h1>${m.em} ${esc(m.name)}</h1>
       ${m.ja ? `<div class="ja">${esc(m.ja)}</div>` : ''}
+      ${imgBlock(m)}
       ${infoBlock(m)}
       ${m.msg ? `<div class="msg">${esc(m.msg)}</div>` : ''}
     </section>
