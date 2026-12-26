@@ -36,7 +36,7 @@
     $('hero').innerHTML = `<div class="chips"><span class="chip yel">${esc(L.src)}</span><span class="chip">${esc(L.level)}</span><span class="chip">⏱ ${esc(L.dur)}</span></div>
       <h1>${L.em} ${esc(L.title)}</h1><div class="ja" lang="ja">${esc(L.ja)}</div>
       <p>${esc(L.summary)}</p>
-      <div class="cast">出演：<b class="sp0c">${esc(L.cast[0])}</b> · <b class="sp1c">${esc(L.cast[1])}</b> <span class="ts">※ 話者の区別は会話の流れによる推定 · 自動書き起こしを整えたスクリプト</span></div>`;
+      <div class="cast">出演：<b class="sp0c">${esc(L.cast[0])}</b> · <b class="sp1c">${esc(L.cast[1])}</b> <span class="ts">※ ${esc(L.note || '話者の区別は会話の流れによる推定 · 自動書き起こしを整えたスクリプト')}</span></div>`;
 
     // リスニング
     let html = '', si = 0;
