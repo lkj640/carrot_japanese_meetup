@@ -141,7 +141,7 @@ const ruby = t => esc(t).replace(/([一-龯々ヶ]+)\{([^}]+)\}/g, '<ruby>$1<rt>
 const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
 // 集まりごとの参加者。順番 = 説明する順番。書いていない日付や名簿にない人は「1番」のような番号になります。
 const PLAYERS = {
-  '2027-01-02': ['조이파더', '용브로', 'Lucy☆', 'affogato', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
+  '2027-01-02': ['용브로', 'Lucy☆', 'affogato', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
 };
 let names = [];
 const nm = i => esc(names[i - 1] || `${i}番`);
@@ -238,8 +238,8 @@ function init() {
     $('more').textContent = '名前がない人はこちら'; $('ask1').textContent = '自分の名前を押してください'; $('ask2').textContent = '자기 닉네임을 누르면 단어 2개가 나옵니다. 다른 사람의 닉네임은 누르지 마세요.';
   }
   try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.log)) S = { ...S, ...o }; } catch {}
-  // 名簿の人数が変わったら、前に保存した人数と得点は使わない
-  if (S.roster !== names.length) Object.assign(S, { roster: names.length, n: names.length || SEATS, log: [] });
+  // 名簿が変わったら、前に保存した名前・人数・得点は使わない
+  if (S.roster !== names.join()) Object.assign(S, { roster: names.join(), me: 0, n: names.length || SEATS, log: [] });
   $('sub').textContent = `${L.d.slice(5).replace('-', '/').replace(/\b0/g, '')} · ${L.title}`;
   document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { open = []; set({ tab: b.id.slice(2) }); } };
   $('gPrev').onclick = () => setGame(S.g - 1); $('gNext').onclick = () => setGame(S.g + 1);
