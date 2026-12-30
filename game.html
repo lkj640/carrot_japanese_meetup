@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>単語当てゲーム</title>
-<meta name="claude:search" content="A Japanese vocabulary guessing party game for a language meetup, like Taboo or a word speed quiz. Each player taps a number and gets two secret words on red flip cards to explain in Japanese while others guess. Includes a timer, a host scoreboard and a word list. 단어 맞추기 게임, 스피드 퀴즈.">
+<meta name="claude:search" content="A Japanese vocabulary guessing party game for a language meetup, like Taboo or a word speed quiz. Each player taps their nickname or number and gets two secret words on red flip cards to explain in Japanese while others guess. Includes a timer, a host scoreboard and a word list. 단어 맞추기 게임, 스피드 퀴즈.">
 <style>
 /* 単語当てゲーム: game.html?d=YYYY-MM-DD → assets/lesson-YYYY-MM-DD.js の単語帳(vocab)を使います。
    サーバーは使いません。日付とゲーム番号から全員のスマホが同じ順番でカードを混ぜるので、番号が違えば単語は重なりません。 */
@@ -56,6 +56,7 @@ main.w{padding-top:18px;padding-bottom:48px}
 <style>
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .seats button{aspect-ratio:3/4;max-height:150px;width:100%;font-size:30px;padding:0;background:var(--red);border:4px solid var(--card);box-shadow:0 0 0 1px var(--line);color:#fff;font-weight:800}
+.named .seats{grid-template-columns:1fr 1fr}.named .seats button{aspect-ratio:auto;height:84px;font-size:20px;overflow-wrap:anywhere}
 ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .wc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:230px;padding:14px 8px;border:5px solid var(--card);box-shadow:0 0 0 1px var(--line),0 6px 16px #0002;border-radius:16px;background:var(--red);color:#fff;text-align:center}
@@ -69,7 +70,7 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 </style>
 <section id="play" role="tabpanel">
   <div id="pick">
-    <h2>自分の番号を押してください<span class="ko">앉은 순서대로 번호를 정하고, 자기 번호를 누르세요. 번호가 겹치면 단어도 겹칩니다.</span></h2>
+    <h2><span id="ask1">自分の番号を押してください</span><span class="ko" id="ask2">앉은 순서대로 번호를 정하고, 자기 번호를 누르세요. 번호가 겹치면 단어도 겹칩니다.</span></h2>
     <div class="seats" id="seats"></div>
     <button id="more">9人以上のとき</button>
     <h2>遊び方</h2>
@@ -80,7 +81,7 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
     </ol>
   </div>
   <div id="mine" hidden>
-    <div class="row" style="margin-top:16px"><h2 class="grow" style="margin:0" id="me"></h2><button id="change">番号を変える</button></div>
+    <div class="row" style="margin-top:16px"><h2 class="grow" style="margin:0" id="me"></h2><button id="change">選び直す</button></div>
     <span class="ko">카드를 누르면 단어가 보이고, 다시 누르면 가려집니다.</span>
     <div class="cards" id="cards"></div>
     <div class="timer"></div>
@@ -98,7 +99,8 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 .now{background:var(--soft);border-radius:16px;padding:16px;margin-top:16px;text-align:center}
 .now strong{display:block;font-size:44px;line-height:1.2;color:var(--redtx)}
 .who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.who button{padding:0;font-size:18px;min-height:52px}
+.who button{padding:0 4px;font-size:18px;min-height:52px}
+.named .who{grid-template-columns:1fr 1fr}.named .sc{grid-template-columns:6.2em 1fr 3em}
 .sc{display:grid;grid-template-columns:3.2em 1fr 3em;align-items:center;gap:8px;margin:8px 0;font-weight:700}
 .sc span{height:18px;border-radius:9px;background:var(--line);overflow:hidden}.sc span i{display:block;height:100%;background:var(--red)}
 .sc em{font-style:normal;text-align:right}
@@ -109,7 +111,7 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
   <div class="now" id="now"></div>
   <div class="timer"></div>
   <div id="ask">
-    <h2>だれが当てましたか？<span class="ko">맞힌 사람의 번호를 누르면 맞힌 사람과 설명한 사람이 1점씩 받고 다음 차례로 넘어갑니다.</span></h2>
+    <h2>だれが当てましたか？<span class="ko">맞힌 사람을 누르면 맞힌 사람과 설명한 사람이 1점씩 받고 다음 차례로 넘어갑니다.</span></h2>
     <div class="who" id="who"></div>
   </div>
   <div class="row"><button id="pass">だれも当てられなかった</button><button id="undo">1つ戻す</button></div>
@@ -137,6 +139,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // 漢字{よみ} → <ruby>
 const ruby = t => esc(t).replace(/([一-龯々ヶ]+)\{([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
 const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
+// 集まりごとの参加者。順番 = 説明する順番。書いていない日付や9人目からは「1番」のような番号になります。
+const PLAYERS = {
+  '2027-01-02': ['조이파더', '용브로', 'Lucy☆', 'affogato', '소피아', 'COCOPAPA', 'sunny', '미카엘'],
+};
+let names = [];
+const nm = i => esc(names[i - 1] || `${i}番`);
 let L, words, key, S = { tab: 'play', g: 1, n: SEATS, me: 0, log: [], used: [] };
 let open = [];                       // 開いているカード (保存しない)
 
@@ -169,10 +177,10 @@ function draw() {
   const nums = Array.from({ length: S.n }, (_, i) => i + 1);
 
   $('pick').hidden = !!S.me; $('mine').hidden = !S.me;
-  $('seats').innerHTML = Array.from({ length: Math.max(SEATS, S.n) }, (_, i) => `<button data-s="${i + 1}" aria-label="${i + 1}番">${i + 1}</button>`).join('');
+  $('seats').innerHTML = Array.from({ length: Math.max(SEATS, S.n) }, (_, i) => `<button data-s="${i + 1}" >${names.length ? nm(i + 1) : i + 1}</button>`).join('');
   $('more').hidden = S.n > SEATS || maxN() <= SEATS;
   if (S.me) {
-    $('me').textContent = `あなたは${S.me}番です`;
+    $('me').innerHTML = names[S.me - 1] ? `${nm(S.me)}さんの単語` : `あなたは${S.me}番です`;
     $('cards').innerHTML = deal(S.g, S.me).map((w, i) => open[i]
       ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span><span class="m" lang="ko">${esc(w[1])}</span></button>`
       : `<button class="wc" data-c="${i}" aria-label="${i + 1}周目のカードを開く"><i>${i + 1}</i><small>${i + 1}周目 · 押して見る</small></button>`).join('');
@@ -180,14 +188,14 @@ function draw() {
 
   const done = S.log.filter(e => e.g === S.g).length, over = done >= S.n * PER, p = done % S.n + 1;
   $('now').innerHTML = over ? `<b>第${S.g}ゲーム</b><strong>終わり！</strong><span class="ko">위의 ＋를 눌러 다음 게임을 시작하세요. 모두 같은 게임 번호로 바꿔야 합니다.</span>`
-    : `<b>${Math.floor(done / S.n) + 1}周目 · 説明する人</b><strong>${p}番</strong><span class="ko">${done + 1} / ${S.n * PER}번째 단어</span>`;
+    : `<b>${Math.floor(done / S.n) + 1}周目 · 説明する人</b><strong>${nm(p)}</strong><span class="ko">${done + 1} / ${S.n * PER}번째 단어</span>`;
   $('ask').hidden = $('pass').hidden = over;
-  $('who').innerHTML = nums.map(i => `<button data-w="${i}" ${i === p ? 'disabled' : ''}>${i}番</button>`).join('');
+  $('who').innerHTML = nums.map(i => `<button data-w="${i}" ${i === p ? 'disabled' : ''}>${nm(i)}</button>`).join('');
   $('undo').disabled = $('reset').disabled = !S.log.length;
   const pt = {}; for (const e of S.log) if (e.by) { pt[e.by] = (pt[e.by] || 0) + 1; pt[e.p] = (pt[e.p] || 0) + 1; }
   const top = Math.max(1, ...Object.values(pt));
   $('score').innerHTML = nums.map(i => [i, pt[i] || 0]).sort((a, b) => b[1] - a[1] || a[0] - b[0])
-    .map(([i, v]) => `<div class="sc">${i}番<span><i style="width:${v / top * 100}%"></i></span><em>${v}点</em></div>`).join('');
+    .map(([i, v]) => `<div class="sc"><b>${nm(i)}</b><span><i style="width:${v / top * 100}%"></i></span><em>${v}点</em></div>`).join('');
 
   let k = 0;
   $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2>` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b><span lang="ko">${esc(w[1])}</span></button>`; }).join('')).join('');
@@ -224,6 +232,12 @@ function setGame(g) { open = []; resetTimer(); set({ g }); }
 
 function init() {
   words = L.vocab.flatMap(g => g[1]); key = 'wordgame-' + L.d;
+  names = PLAYERS[L.d] || [];
+  if (names.length) {
+    document.body.classList.add('named');
+    $('ask1').textContent = '自分の名前を押してください'; $('ask2').textContent = '자기 닉네임을 누르면 단어 2개가 나옵니다. 다른 사람의 닉네임은 누르지 마세요.';
+  }
+  S.n = (PLAYERS[L.d] || []).length || SEATS;
   try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.log)) S = { ...S, ...o }; } catch {}
   $('sub').textContent = `${L.d.slice(5).replace('-', '/').replace(/\b0/g, '')} · ${L.title}`;
   document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { open = []; set({ tab: b.id.slice(2) }); } };
