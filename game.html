@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>単語当てゲーム</title>
+<meta name="claude:search" content="A Japanese vocabulary guessing party game for a language meetup, like Taboo or a word speed quiz. Each player taps a number and gets two secret words on red flip cards to explain in Japanese while others guess. Includes a timer, a host scoreboard and a word list. 단어 맞추기 게임, 스피드 퀴즈.">
+<style>
+/* 単語当てゲーム: game.html?d=YYYY-MM-DD → assets/lesson-YYYY-MM-DD.js の単語帳(vocab)を使います。
+   サーバーは使いません。日付とゲーム番号から全員のスマホが同じ順番でカードを混ぜるので、番号が違えば単語は重なりません。 */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#111418);--card:light-dark(#fff,#1a1f25);--fg:light-dark(#1f2328,#e8ecf0);--mut:light-dark(#5f6670,#9aa4af);--line:light-dark(#ddd6ca,#343c45);--red:#bc002d;--redtx:light-dark(#bc002d,#ff7189);--soft:light-dark(#fbeaee,#3a1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--redtx);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:19px;margin-top:28px}
+rt{font-size:.5em;font-weight:400}
+.w{max-width:680px;margin:0 auto;padding:0 16px}
+.ko{display:block;color:var(--mut);font-size:14px;font-weight:400}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:18px 0 0}
+header a{color:#fff;font-size:14px}
+header h1{font-size:clamp(30px,8vw,42px);line-height:1.1;margin:4px 0}
+header p{font-size:15px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px}
+nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#fff;padding:0 4px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--fg)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row .grow{flex:1}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;padding:0;font-size:20px}.step b{min-width:5.5em;text-align:center}
+main.w{padding-top:18px;padding-bottom:48px}
+</style>
+<header><div class="w">
+  <a id="back" href="index.html" hidden>‹ 単語帳へ戻る</a>
+  <h1>単語当てゲーム</h1>
+  <p id="sub">読み込み中…</p>
+  <nav role="tablist">
+    <button role="tab" id="t-play" aria-controls="play">自分の単語</button>
+    <button role="tab" id="t-host" aria-controls="host">進行・得点</button>
+    <button role="tab" id="t-list" aria-controls="list">単語帳</button>
+  </nav>
+</div></header>
+
+<main class="w">
+<div class="row" id="gamebar"><div class="grow"><b>今のゲーム</b><span class="ko">모두 같은 번호로 맞춰 주세요</span></div>
+  <div class="step"><button id="gPrev" aria-label="前のゲーム">−</button><b id="gNo"></b><button id="gNext" aria-label="次のゲーム">＋</button></div></div>
+
+<style>
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.seats button{aspect-ratio:3/4;max-height:150px;width:100%;font-size:30px;padding:0;background:var(--red);border:4px solid var(--card);box-shadow:0 0 0 1px var(--line);color:#fff;font-weight:800}
+ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.wc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:230px;padding:14px 8px;border:5px solid var(--card);box-shadow:0 0 0 1px var(--line),0 6px 16px #0002;border-radius:16px;background:var(--red);color:#fff;text-align:center}
+.wc i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#fff;color:#bc002d;font-size:36px;font-weight:800}
+.wc.open{background:var(--card);color:var(--fg)}
+.wc .jp{font-size:clamp(20px,6vw,30px);line-height:1.9;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.wc small{font-size:14px;font-weight:400}.wc .m{font-size:16px;color:var(--mut);font-weight:400}
+.timer{display:flex;align-items:center;gap:12px;margin:16px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.timer b{font-size:34px;line-height:1.2;font-variant-numeric:tabular-nums;flex:1}
+.timer.end{background:var(--red);color:#fff}.timer.end button{color:var(--fg)}
+</style>
+<section id="play" role="tabpanel">
+  <div id="pick">
+    <h2>自分の番号を押してください<span class="ko">앉은 순서대로 번호를 정하고, 자기 번호를 누르세요. 번호가 겹치면 단어도 겹칩니다.</span></h2>
+    <div class="seats" id="seats"></div>
+    <button id="more">9人以上のとき</button>
+    <h2>遊び方</h2>
+    <ol>
+      <li>1人に単語が2つ配られます。ほかの人には見せないでください。<span class="ko">단어 2개가 랜덤으로 배정됩니다. 다른 사람에게 보여주지 마세요.</span></li>
+      <li>順番に、その単語を使わないで日本語で説明します。<span class="ko">차례대로 그 단어를 말하지 않고 일본어로 설명합니다. 한국어 뜻도 말하면 안 됩니다.</span></li>
+      <li>ほかの人は、わかったらすぐ答えます。1周目に1つ、2周目に1つ。<span class="ko">다른 사람들은 알면 바로 답합니다. 한 바퀴에 단어 1개씩, 두 바퀴 돕니다.</span></li>
+    </ol>
+  </div>
+  <div id="mine" hidden>
+    <div class="row" style="margin-top:16px"><h2 class="grow" style="margin:0" id="me"></h2><button id="change">番号を変える</button></div>
+    <span class="ko">카드를 누르면 단어가 보이고, 다시 누르면 가려집니다.</span>
+    <div class="cards" id="cards"></div>
+    <div class="timer"></div>
+    <h2>説明に使える表現</h2>
+    <ol style="list-style:none;padding:0">
+      <li>「〜するときに使う言葉です」<span class="ko">~할 때 쓰는 말이에요</span></li>
+      <li>「〜の反対の言葉です」<span class="ko">~의 반대말이에요</span></li>
+      <li>「〜と似ていますが、少し違います」<span class="ko">~와 비슷하지만 조금 달라요</span></li>
+      <li>「たとえば、〜のような場面です」<span class="ko">예를 들면 ~ 같은 상황이에요</span></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.now{background:var(--soft);border-radius:16px;padding:16px;margin-top:16px;text-align:center}
+.now strong{display:block;font-size:44px;line-height:1.2;color:var(--redtx)}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.who button{padding:0;font-size:18px;min-height:52px}
+.sc{display:grid;grid-template-columns:3.2em 1fr 3em;align-items:center;gap:8px;margin:8px 0;font-weight:700}
+.sc span{height:18px;border-radius:9px;background:var(--line);overflow:hidden}.sc span i{display:block;height:100%;background:var(--red)}
+.sc em{font-style:normal;text-align:right}
+</style>
+<section id="host" role="tabpanel" hidden>
+  <p class="ko" style="margin-top:14px">진행자 한 명만 이 화면을 쓰세요. 점수는 이 휴대폰에만 저장되고, 단어는 나오지 않습니다.</p>
+  <div class="row" style="margin-top:10px"><b class="grow">参加人数</b><div class="step"><button id="nPrev" aria-label="人数を減らす">−</button><b id="nNo"></b><button id="nNext" aria-label="人数を増やす">＋</button></div></div>
+  <div class="now" id="now"></div>
+  <div class="timer"></div>
+  <div id="ask">
+    <h2>だれが当てましたか？<span class="ko">맞힌 사람의 번호를 누르면 맞힌 사람과 설명한 사람이 1점씩 받고 다음 차례로 넘어갑니다.</span></h2>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="row"><button id="pass">だれも当てられなかった</button><button id="undo">1つ戻す</button></div>
+  <h2>得点</h2>
+  <div id="score"></div>
+  <button id="reset" style="margin-top:10px">得点を0にする</button>
+</section>
+
+<style>
+.v{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:4px 12px}
+.v b{line-height:2}.v span{font-weight:400;color:var(--mut);font-size:15px}
+.v[aria-pressed=true]{opacity:.45;text-decoration:line-through}
+</style>
+<section id="list" role="tabpanel" hidden>
+  <p class="ko" style="margin-top:14px">답이 생각나지 않을 때 힌트로 보세요. 이미 나온 단어는 눌러서 지울 수 있습니다.</p>
+  <div id="vocab"></div>
+</section>
+</main>
+
+<!--LESSON-->
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// 漢字{よみ} → <ruby>
+const ruby = t => esc(t).replace(/([一-龯々ヶ]+)\{([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
+let L, words, key, S = { tab: 'play', g: 1, n: SEATS, me: 0, log: [], used: [] };
+let open = [];                       // 開いているカード (保存しない)
+
+// 同じ種(seed)なら、どのスマホでも同じ順番になるシャッフル
+function shuffled(seed) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const a = words.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// 8人なら、単語を使い切るまで次のゲームでも同じ単語は出ません
+function deal(g, seat) {
+  const rounds = Math.max(1, Math.floor(words.length / (SEATS * PER)));
+  const deck = shuffled(`${L.d}/${Math.floor((g - 1) / rounds)}`);
+  const at = (g - 1) % rounds * SEATS * PER + (seat - 1) * PER;
+  return Array.from({ length: PER }, (_, i) => words[deck[(at + i) % deck.length]]);
+}
+const maxN = () => Math.min(16, Math.floor(words.length / PER));
+
+const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); } catch {} };
+function set(p) { Object.assign(S, p); save(); draw(); }
+
+function draw() {
+  for (const t of ['play', 'host', 'list']) { $(t).hidden = S.tab !== t; $('t-' + t).setAttribute('aria-selected', S.tab === t); }
+  $('gamebar').hidden = S.tab === 'list';
+  $('gNo').textContent = `第${S.g}ゲーム`; $('gPrev').disabled = S.g < 2;
+  $('nNo').textContent = `${S.n}人`; $('nPrev').disabled = S.n < 2; $('nNext').disabled = S.n >= maxN();
+  const nums = Array.from({ length: S.n }, (_, i) => i + 1);
+
+  $('pick').hidden = !!S.me; $('mine').hidden = !S.me;
+  $('seats').innerHTML = Array.from({ length: Math.max(SEATS, S.n) }, (_, i) => `<button data-s="${i + 1}" aria-label="${i + 1}番">${i + 1}</button>`).join('');
+  $('more').hidden = S.n > SEATS || maxN() <= SEATS;
+  if (S.me) {
+    $('me').textContent = `あなたは${S.me}番です`;
+    $('cards').innerHTML = deal(S.g, S.me).map((w, i) => open[i]
+      ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span><span class="m" lang="ko">${esc(w[1])}</span></button>`
+      : `<button class="wc" data-c="${i}" aria-label="${i + 1}周目のカードを開く"><i>${i + 1}</i><small>${i + 1}周目 · 押して見る</small></button>`).join('');
+  }
+
+  const done = S.log.filter(e => e.g === S.g).length, over = done >= S.n * PER, p = done % S.n + 1;
+  $('now').innerHTML = over ? `<b>第${S.g}ゲーム</b><strong>終わり！</strong><span class="ko">위의 ＋를 눌러 다음 게임을 시작하세요. 모두 같은 게임 번호로 바꿔야 합니다.</span>`
+    : `<b>${Math.floor(done / S.n) + 1}周目 · 説明する人</b><strong>${p}番</strong><span class="ko">${done + 1} / ${S.n * PER}번째 단어</span>`;
+  $('ask').hidden = $('pass').hidden = over;
+  $('who').innerHTML = nums.map(i => `<button data-w="${i}" ${i === p ? 'disabled' : ''}>${i}番</button>`).join('');
+  $('undo').disabled = $('reset').disabled = !S.log.length;
+  const pt = {}; for (const e of S.log) if (e.by) { pt[e.by] = (pt[e.by] || 0) + 1; pt[e.p] = (pt[e.p] || 0) + 1; }
+  const top = Math.max(1, ...Object.values(pt));
+  $('score').innerHTML = nums.map(i => [i, pt[i] || 0]).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .map(([i, v]) => `<div class="sc">${i}番<span><i style="width:${v / top * 100}%"></i></span><em>${v}点</em></div>`).join('');
+
+  let k = 0;
+  $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2>` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b><span lang="ko">${esc(w[1])}</span></button>`; }).join('')).join('');
+}
+
+// タイマー (60秒)
+const LIMIT = 60; let left = LIMIT, end = 0, tick = 0, ac;
+function drawTimer() {
+  document.querySelectorAll('.timer').forEach(t => { t.classList.toggle('end', left === 0);
+    t.innerHTML = `<b>${left ? left + '秒' : '時間です！'}</b><button class="${tick || !left ? '' : 'go'}" data-t="run">${tick ? '止める' : left && left < LIMIT ? '続ける' : 'スタート'}</button><button data-t="zero">リセット</button>`; });
+}
+function stop() { clearInterval(tick); tick = 0; }
+function resetTimer() { stop(); left = LIMIT; drawTimer(); }
+function run() {
+  if (tick) { stop(); return drawTimer(); }
+  if (!left) left = LIMIT;
+  try { ac = ac || new AudioContext(); ac.resume(); } catch {}
+  end = Date.now() + left * 1000;
+  tick = setInterval(() => {
+    const v = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    if (v === left) return;
+    left = v;
+    if (!v) { stop(); try { navigator.vibrate?.(400); const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = .15; o.frequency.value = 880; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .6); } catch {} }
+    drawTimer();
+  }, 200);
+  drawTimer();
+}
+
+function record(by) {
+  const done = S.log.filter(e => e.g === S.g).length;
+  resetTimer(); set({ log: [...S.log, { g: S.g, p: done % S.n + 1, by }] });
+}
+function setGame(g) { open = []; resetTimer(); set({ g }); }
+
+function init() {
+  words = L.vocab.flatMap(g => g[1]); key = 'wordgame-' + L.d;
+  try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.log)) S = { ...S, ...o }; } catch {}
+  $('sub').textContent = `${L.d.slice(5).replace('-', '/').replace(/\b0/g, '')} · ${L.title}`;
+  document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { open = []; set({ tab: b.id.slice(2) }); } };
+  $('gPrev').onclick = () => setGame(S.g - 1); $('gNext').onclick = () => setGame(S.g + 1);
+  $('nPrev').onclick = () => set({ n: S.n - 1 }); $('nNext').onclick = () => set({ n: S.n + 1 });
+  $('more').onclick = () => set({ n: Math.min(12, maxN()) });
+  $('seats').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { open = []; set({ me: +b.dataset.s }); scrollTo(0, 0); } };
+  $('change').onclick = () => { open = []; set({ me: 0 }); };
+  $('cards').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const i = +b.dataset.c, was = open[i]; open = []; open[i] = !was; draw(); } };
+  $('who').onclick = e => { const b = e.target.closest('[data-w]'); if (b) record(+b.dataset.w); };
+  $('pass').onclick = () => record(0);
+  $('undo').onclick = () => set({ log: S.log.slice(0, -1) });
+  let sure = 0;
+  $('reset').onclick = () => { if (sure) { clearTimeout(sure); sure = 0; set({ log: [] }); $('reset').textContent = '得点を0にする'; }
+    else { $('reset').textContent = 'もう一度押すと0になります'; sure = setTimeout(() => { sure = 0; $('reset').textContent = '得点を0にする'; }, 3000); } };
+  $('vocab').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { const i = +b.dataset.v; set({ used: S.used.includes(i) ? S.used.filter(x => x !== i) : [...S.used, i] }); } };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) b.dataset.t === 'run' ? run() : resetTimer(); });
+  draw(); drawTimer();
+}
+
+if (window.LESSON) { L = window.LESSON; init(); }
+else {
+  const d = new URLSearchParams(location.search).get('d') || '';
+  const fail = () => { $('sub').textContent = 'この集まりの単語帳が見つかりません。'; document.querySelector('nav').hidden = document.querySelector('main').hidden = true; };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) fail();
+  else {
+    $('back').hidden = false; $('back').href = `lesson.html?d=${d}#vocab`;
+    const s = document.createElement('script'); s.src = `assets/lesson-${d}.js`;
+    s.onload = () => { L = window.LESSON; L?.vocab?.length ? init() : fail(); }; s.onerror = fail;
+    document.head.append(s);
+  }
+}
+}
+</script>
+</body>
+</html>

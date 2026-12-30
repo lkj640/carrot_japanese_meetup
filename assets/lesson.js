@@ -119,10 +119,11 @@
       <ol class="qs">${qs.map((q, i) => `<li lang="ja">${esc(q[0])}${L.qko && L.qko[i] ? `<small class="ko" lang="ko">${esc(L.qko[i])}</small>` : q[1] ? `<small>${esc(q[1])}</small>` : ''}</li>`).join('')}</ol>` : '<p class="empty">登録された質問はありません。</p>';
 
     // 単語帳
-    $('pane-vocab').innerHTML = `<div class="vtools"><button id="vHide" aria-pressed="false">意味を隠す</button></div>
+    $('pane-vocab').innerHTML = `<div class="vtools"><button id="vHide" aria-pressed="false">意味を隠す</button><button id="vGame">🎮 単語当てゲーム</button></div>
       <p class="empty" style="padding:0 2px">意味(韓国語)を隠した状態では、単語を押すと意味が見えます。</p>` +
       L.vocab.map(g => `<div class="vgroup"><h3>${esc(g[0])}</h3>${g[1].map(v => `<div class="vrow"><span class="w" lang="ja">${ruby(v[0])}</span><span class="m">${esc(v[1])}</span></div>`).join('')}</div>`).join('');
     $('vHide').addEventListener('click', e => { const on = document.body.classList.toggle('hidemean'); e.target.setAttribute('aria-pressed', on); document.querySelectorAll('.vrow.peek').forEach(r => r.classList.remove('peek')); });
+    $('vGame').onclick = () => { location.href = `game.html?d=${L.d}`; };
     $('pane-vocab').addEventListener('click', e => { const r = e.target.closest('.vrow'); if (r) r.classList.toggle('peek'); });
 
     // タブ
