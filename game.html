@@ -121,8 +121,9 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 </section>
 
 <style>
-.v{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:4px 12px}
+.v{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:4px 12px}
 .v b{line-height:2}.v span{font-weight:400;color:var(--mut);font-size:15px}
+.v .d{display:block;color:var(--fg)}
 .v[aria-pressed=true]{opacity:.45;text-decoration:line-through}
 </style>
 <section id="list" role="tabpanel" hidden>
@@ -142,6 +143,30 @@ const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
 // 集まりごとの参加者。順番 = 説明する順番。書いていない日付や名簿にない人は「1番」のような番号になります。
 const PLAYERS = {
   '2027-01-02': ['용브로', 'Lucy☆', 'Anna(아나)', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
+};
+// 集まりごとの「今日の単語」(配布プリントと同じ)。[単語, 韓国語の意味, やさしい説明]
+// 書いていない日付は、単語帳(vocab)の全部の単語を使います。
+const WORDS = {
+  '2027-01-02': [
+    ['盛{も}り上{あ}がる', '분위기가 달아오르다', '場がにぎやかで楽しくなる'],
+    ['締{し}めくくる', '마무리하다', '最後をきちんとまとめる'],
+    ['一歩{いっぽ}踏{ふ}み出{だ}す', '한 걸음 내딛다', '思い切って新しく始める'],
+    ['知能{ちのう}', '지능', '考えて問題を解決する力'],
+    ['意識{いしき}', '의식', '自分や周りを感じている状態'],
+    ['勘違{かんちが}い', '착각', 'まちがって思いこむこと'],
+    ['鏡{かがみ}に映{うつ}る', '거울에 비치다', '鏡に姿が見える'],
+    ['たとえる', '비유하다', '似ているもので説明する'],
+    ['切{き}り離{はな}す', '떼어 내다', 'つながったものを別々にする'],
+    ['再現{さいげん}する', '재현하다', '同じものをもう一度作り出す'],
+    ['濡{ぬ}れる', '젖다', '雨や水がかかる'],
+    ['真似{まね}をする', '흉내 내다', 'ほかのものと同じようにする'],
+    ['体温{たいおん}を保{たも}つ', '체온을 지키다', '体の温度を変えずに守る'],
+    ['権利{けんり}', '권리', '何かをしてもよいという資格'],
+    ['従{したが}う', '따르다', '言われたとおりにする'],
+    ['疑{うたが}う', '의심하다', '本当ではないかもと思う'],
+    ['警告{けいこく}', '경고', '危ないと前もって知らせること'],
+    ['謎{なぞ}', '수수께끼', 'まだ答えがわからないこと'],
+  ],
 };
 let names = [];
 const nm = i => esc(names[i - 1] || `${i}番`);
@@ -182,7 +207,7 @@ function draw() {
   if (S.me) {
     $('me').innerHTML = names[S.me - 1] ? `${nm(S.me)}さんの単語` : `あなたは${S.me}番です`;
     $('cards').innerHTML = deal(S.g, S.me).map((w, i) => open[i]
-      ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span><span class="m" lang="ko">${esc(w[1])}</span></button>`
+      ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span><span class="m" lang="ko">${esc(w[1])}</span>${w[2] ? `<small lang="ja">${esc(w[2])}</small>` : ''}</button>`
       : `<button class="wc" data-c="${i}" aria-label="${i + 1}周目のカードを開く"><i>${i + 1}</i><small>${i + 1}周目 · 押して見る</small></button>`).join('');
   }
 
@@ -198,7 +223,7 @@ function draw() {
     .map(([i, v]) => `<div class="sc"><b>${nm(i)}</b><span><i style="width:${v / top * 100}%"></i></span><em>${v}点</em></div>`).join('');
 
   let k = 0;
-  $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2>` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b><span lang="ko">${esc(w[1])}</span></button>`; }).join('')).join('');
+  $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2>` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b><span>${w[2] ? `<span class="d" lang="ja">${esc(w[2])}</span>` : ''}${esc(w[1])}</span></button>`; }).join('')).join('');
 }
 
 // タイマー (60秒)
@@ -231,6 +256,7 @@ function record(by) {
 function setGame(g) { open = []; resetTimer(); set({ g }); }
 
 function init() {
+  if (WORDS[L.d]) L = { ...L, vocab: [[`今日の単語 ${WORDS[L.d].length}`, WORDS[L.d]]] };
   words = L.vocab.flatMap(g => g[1]); key = 'wordgame-' + L.d;
   names = PLAYERS[L.d] || [];
   if (names.length) {
@@ -238,8 +264,9 @@ function init() {
     $('more').textContent = '名前がない人はこちら'; $('ask1').textContent = '自分の名前を押してください'; $('ask2').textContent = '자기 닉네임을 누르면 단어 2개가 나옵니다. 다른 사람의 닉네임은 누르지 마세요.';
   }
   try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.log)) S = { ...S, ...o }; } catch {}
-  // 名簿が変わったら、前に保存した名前・人数・得点は使わない
-  if (S.roster !== names.join()) Object.assign(S, { roster: names.join(), me: 0, n: names.length || SEATS, log: [] });
+  // 名簿や単語が変わったら、前に保存した名前・人数・得点は使わない
+  const roster = names.join() + '/' + words.length;
+  if (S.roster !== roster) Object.assign(S, { roster, me: 0, g: 1, used: [], n: names.length || SEATS, log: [] });
   $('sub').textContent = `${L.d.slice(5).replace('-', '/').replace(/\b0/g, '')} · ${L.title}`;
   document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { open = []; set({ tab: b.id.slice(2) }); } };
   $('gPrev').onclick = () => setGame(S.g - 1); $('gNext').onclick = () => setGame(S.g + 1);
