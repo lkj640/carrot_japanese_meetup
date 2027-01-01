@@ -141,7 +141,7 @@ const ruby = t => esc(t).replace(/([一-龯々ヶ]+)\{([^}]+)\}/g, '<ruby>$1<rt>
 const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
 // 集まりごとの参加者。順番 = 説明する順番。書いていない日付や名簿にない人は「1番」のような番号になります。
 const PLAYERS = {
-  '2027-01-02': ['용브로', 'Lucy☆', 'affogato', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
+  '2027-01-02': ['용브로', 'Lucy☆', 'Anna(아나)', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
 };
 let names = [];
 const nm = i => esc(names[i - 1] || `${i}番`);
