@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>単語当てゲーム</title>
-<meta name="claude:search" content="A Japanese vocabulary guessing party game for a language meetup, like Taboo or a word speed quiz. Each player taps their nickname or number and gets two secret words on red flip cards to explain in Japanese while others guess. Includes a timer, a host scoreboard and a word list. 단어 맞추기 게임, 스피드 퀴즈.">
+<meta name="claude:search" content="A Japanese vocabulary guessing party game for a language meetup, like Taboo or a word speed quiz. Each player taps their nickname or number and gets two secret words on red flip cards to explain in Japanese while others guess. Includes a timer, a host scoreboard and a word list.">
 <style>
 /* 単語当てゲーム: game.html?d=YYYY-MM-DD → assets/lesson-YYYY-MM-DD.js の単語帳(vocab)を使います。
    サーバーは使いません。日付とゲーム番号から全員のスマホが同じ順番でカードを混ぜるので、番号が違えば単語は重なりません。 */
@@ -20,7 +20,7 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 h1,h2,p{margin:0}h2{font-size:19px;margin-top:28px}
 rt{font-size:.5em;font-weight:400}
 .w{max-width:680px;margin:0 auto;padding:0 16px}
-.ko{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.note{display:block;color:var(--mut);font-size:14px;font-weight:400}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -50,7 +50,7 @@ main.w{padding-top:18px;padding-bottom:48px}
 </div></header>
 
 <main class="w">
-<div class="row" id="gamebar"><div class="grow"><b>今のゲーム</b><span class="ko">모두 같은 번호로 맞춰 주세요</span></div>
+<div class="row" id="gamebar"><div class="grow"><b>今のゲーム</b><span class="note">全員、同じ番号にしてください</span></div>
   <div class="step"><button id="gPrev" aria-label="前のゲーム">−</button><b id="gNo"></b><button id="gNext" aria-label="次のゲーム">＋</button></div></div>
 
 <style>
@@ -63,34 +63,34 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 .wc i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#fff;color:#bc002d;font-size:36px;font-weight:800}
 .wc.open{background:var(--card);color:var(--fg)}
 .wc .jp{font-size:clamp(20px,6vw,30px);line-height:1.9;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
-.wc small{font-size:14px;font-weight:400}.wc .m{font-size:16px;color:var(--mut);font-weight:400}
+.wc small{font-size:14px;font-weight:400}
 .timer{display:flex;align-items:center;gap:12px;margin:16px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .timer b{font-size:34px;line-height:1.2;font-variant-numeric:tabular-nums;flex:1}
 .timer.end{background:var(--red);color:#fff}.timer.end button{color:var(--fg)}
 </style>
 <section id="play" role="tabpanel">
   <div id="pick">
-    <h2><span id="ask1">自分の番号を押してください</span><span class="ko" id="ask2">앉은 순서대로 번호를 정하고, 자기 번호를 누르세요. 번호가 겹치면 단어도 겹칩니다.</span></h2>
+    <h2><span id="ask1">自分の番号を押してください</span><span class="note" id="ask2">座っている順に番号を決めてください。同じ番号を押すと、同じ単語が出ます。</span></h2>
     <div class="seats" id="seats"></div>
     <button id="more">9人以上のとき</button>
     <h2>遊び方</h2>
     <ol>
-      <li>1人に単語が2つ配られます。ほかの人には見せないでください。<span class="ko">단어 2개가 랜덤으로 배정됩니다. 다른 사람에게 보여주지 마세요.</span></li>
-      <li>順番に、その単語を使わないで日本語で説明します。<span class="ko">차례대로 그 단어를 말하지 않고 일본어로 설명합니다. 한국어 뜻도 말하면 안 됩니다.</span></li>
-      <li>ほかの人は、わかったらすぐ答えます。1周目に1つ、2周目に1つ。<span class="ko">다른 사람들은 알면 바로 답합니다. 한 바퀴에 단어 1개씩, 두 바퀴 돕니다.</span></li>
+      <li>1人に単語が2つ、ランダムで配られます。ほかの人には見せないでください。</li>
+      <li>順番に、その単語を使わないで日本語で説明します。韓国語の意味も言ってはいけません。</li>
+      <li>ほかの人は、わかったらすぐ答えます。1周目に1つ、2周目に1つ。</li>
     </ol>
   </div>
   <div id="mine" hidden>
     <div class="row" style="margin-top:16px"><h2 class="grow" style="margin:0" id="me"></h2><button id="change">選び直す</button></div>
-    <span class="ko">카드를 누르면 단어가 보이고, 다시 누르면 가려집니다.</span>
+    <span class="note">カードを押すと単語が見えます。もう一度押すと隠れます。</span>
     <div class="cards" id="cards"></div>
     <div class="timer"></div>
     <h2>説明に使える表現</h2>
     <ol style="list-style:none;padding:0">
-      <li>「〜するときに使う言葉です」<span class="ko">~할 때 쓰는 말이에요</span></li>
-      <li>「〜の反対の言葉です」<span class="ko">~의 반대말이에요</span></li>
-      <li>「〜と似ていますが、少し違います」<span class="ko">~와 비슷하지만 조금 달라요</span></li>
-      <li>「たとえば、〜のような場面です」<span class="ko">예를 들면 ~ 같은 상황이에요</span></li>
+      <li>「〜するときに使う言葉です」</li>
+      <li>「〜の反対の言葉です」</li>
+      <li>「〜と似ていますが、少し違います」</li>
+      <li>「たとえば、〜のような場面です」</li>
     </ol>
   </div>
 </section>
@@ -106,12 +106,12 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 .sc em{font-style:normal;text-align:right}
 </style>
 <section id="host" role="tabpanel" hidden>
-  <p class="ko" style="margin-top:14px">진행자 한 명만 이 화면을 쓰세요. 점수는 이 휴대폰에만 저장되고, 단어는 나오지 않습니다.</p>
+  <p class="note" style="margin-top:14px">この画面は進行役の1人だけが使います。得点はこのスマホにだけ保存されます。単語は出ません。</p>
   <div class="row" style="margin-top:10px"><b class="grow">参加人数</b><div class="step"><button id="nPrev" aria-label="人数を減らす">−</button><b id="nNo"></b><button id="nNext" aria-label="人数を増やす">＋</button></div></div>
   <div class="now" id="now"></div>
   <div class="timer"></div>
   <div id="ask">
-    <h2>だれが当てましたか？<span class="ko">맞힌 사람을 누르면 맞힌 사람과 설명한 사람이 1점씩 받고 다음 차례로 넘어갑니다.</span></h2>
+    <h2>だれが当てましたか？<span class="note">当てた人の名前を押すと、当てた人と説明した人に1点ずつ入り、次の人に進みます。</span></h2>
     <div class="who" id="who"></div>
   </div>
   <div class="row"><button id="pass">だれも当てられなかった</button><button id="undo">1つ戻す</button></div>
@@ -121,12 +121,13 @@ ol{padding-left:22px;margin:10px 0}li{margin:8px 0}
 </section>
 
 <style>
-.v{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:4px 12px}
-.v b{line-height:2}.v span{font-weight:400;color:var(--mut);font-size:15px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v{padding:4px 8px}
+.v b{line-height:2}
 .v[aria-pressed=true]{opacity:.45;text-decoration:line-through}
 </style>
 <section id="list" role="tabpanel" hidden>
-  <p class="ko" style="margin-top:14px">답이 생각나지 않을 때 힌트로 보세요. 이미 나온 단어는 눌러서 지울 수 있습니다.</p>
+  <p class="note" style="margin-top:14px">答えが思い出せないときのヒントです。もう出た単語は、押すと線で消せます。</p>
   <div id="vocab"></div>
 </section>
 </main>
@@ -141,30 +142,30 @@ const ruby = t => esc(t).replace(/([一-龯々ヶ]+)\{([^}]+)\}/g, '<ruby>$1<rt>
 const PER = 2, SEATS = 8;            // 1人の単語数 · 基本の人数
 // 集まりごとの参加者。順番 = 説明する順番。書いていない日付や名簿にない人は「1番」のような番号になります。
 const PLAYERS = {
-  '2027-01-02': ['용브로', 'Lucy☆', 'Anna(아나)', '소피아', 'COCOPAPA', 'sunny', '미카엘', '맥스', '제노베파'],
+  '2027-01-02': ['ヨンブロ', 'Lucy☆', 'Anna', 'ソフィア', 'COCOPAPA', 'sunny', 'ミカエル', 'マックス', 'ジェノベファ'],
 };
-// 集まりごとの「今日の単語」(配布プリントと同じ)。[単語, 韓国語の意味]
+// 集まりごとの「今日の単語」(配布プリントと同じ)。[単語]
 // 書いていない日付は、単語帳(vocab)の全部の単語を使います。
 const WORDS = {
   '2027-01-02': [
-    ['盛{も}り上{あ}がる', '분위기가 달아오르다'],
-    ['締{し}めくくる', '마무리하다'],
-    ['一歩{いっぽ}踏{ふ}み出{だ}す', '한 걸음 내딛다'],
-    ['知能{ちのう}', '지능'],
-    ['意識{いしき}', '의식'],
-    ['勘違{かんちが}い', '착각'],
-    ['鏡{かがみ}に映{うつ}る', '거울에 비치다'],
-    ['たとえる', '비유하다'],
-    ['切{き}り離{はな}す', '떼어 내다'],
-    ['再現{さいげん}する', '재현하다'],
-    ['濡{ぬ}れる', '젖다'],
-    ['真似{まね}をする', '흉내 내다'],
-    ['体温{たいおん}を保{たも}つ', '체온을 지키다'],
-    ['権利{けんり}', '권리'],
-    ['従{したが}う', '따르다'],
-    ['疑{うたが}う', '의심하다'],
-    ['警告{けいこく}', '경고'],
-    ['謎{なぞ}', '수수께끼'],
+    ['盛{も}り上{あ}がる'],
+    ['締{し}めくくる'],
+    ['一歩{いっぽ}踏{ふ}み出{だ}す'],
+    ['知能{ちのう}'],
+    ['意識{いしき}'],
+    ['勘違{かんちが}い'],
+    ['鏡{かがみ}に映{うつ}る'],
+    ['たとえる'],
+    ['切{き}り離{はな}す'],
+    ['再現{さいげん}する'],
+    ['濡{ぬ}れる'],
+    ['真似{まね}をする'],
+    ['体温{たいおん}を保{たも}つ'],
+    ['権利{けんり}'],
+    ['従{したが}う'],
+    ['疑{うたが}う'],
+    ['警告{けいこく}'],
+    ['謎{なぞ}'],
   ],
 };
 let names = [];
@@ -206,13 +207,13 @@ function draw() {
   if (S.me) {
     $('me').innerHTML = names[S.me - 1] ? `${nm(S.me)}さんの単語` : `あなたは${S.me}番です`;
     $('cards').innerHTML = deal(S.g, S.me).map((w, i) => open[i]
-      ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span><span class="m" lang="ko">${esc(w[1])}</span></button>`
+      ? `<button class="wc open" data-c="${i}"><small>${i + 1}周目</small><span class="jp" lang="ja">${ruby(w[0])}</span></button>`
       : `<button class="wc" data-c="${i}" aria-label="${i + 1}周目のカードを開く"><i>${i + 1}</i><small>${i + 1}周目 · 押して見る</small></button>`).join('');
   }
 
   const done = S.log.filter(e => e.g === S.g).length, over = done >= S.n * PER, p = done % S.n + 1;
-  $('now').innerHTML = over ? `<b>第${S.g}ゲーム</b><strong>終わり！</strong><span class="ko">위의 ＋를 눌러 다음 게임을 시작하세요. 모두 같은 게임 번호로 바꿔야 합니다.</span>`
-    : `<b>${Math.floor(done / S.n) + 1}周目 · 説明する人</b><strong>${nm(p)}</strong><span class="ko">${done + 1} / ${S.n * PER}번째 단어</span>`;
+  $('now').innerHTML = over ? `<b>第${S.g}ゲーム</b><strong>終わり！</strong><span class="note">上の＋を押すと次のゲームです。全員、同じ番号に変えてください。</span>`
+    : `<b>${Math.floor(done / S.n) + 1}周目 · 説明する人</b><strong>${nm(p)}</strong><span class="note">${done + 1}つ目 / 全部で${S.n * PER}つ</span>`;
   $('ask').hidden = $('pass').hidden = over;
   $('who').innerHTML = nums.map(i => `<button data-w="${i}" ${i === p ? 'disabled' : ''}>${nm(i)}</button>`).join('');
   $('undo').disabled = $('reset').disabled = !S.log.length;
@@ -222,7 +223,7 @@ function draw() {
     .map(([i, v]) => `<div class="sc"><b>${nm(i)}</b><span><i style="width:${v / top * 100}%"></i></span><em>${v}点</em></div>`).join('');
 
   let k = 0;
-  $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2>` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b><span lang="ko">${esc(w[1])}</span></button>`; }).join('')).join('');
+  $('vocab').innerHTML = L.vocab.map(g => `<h2>${esc(g[0])}</h2><div class="vs">` + g[1].map(w => { const i = k++; return `<button class="v" data-v="${i}" aria-pressed="${S.used.includes(i)}"><b lang="ja">${ruby(w[0])}</b></button>`; }).join('') + '</div>').join('');
 }
 
 // タイマー (60秒)
@@ -260,7 +261,7 @@ function init() {
   names = PLAYERS[L.d] || [];
   if (names.length) {
     document.body.classList.add('named');
-    $('more').textContent = '名前がない人はこちら'; $('ask1').textContent = '自分の名前を押してください'; $('ask2').textContent = '자기 닉네임을 누르면 단어 2개가 나옵니다. 다른 사람의 닉네임은 누르지 마세요.';
+    $('more').textContent = '名前がない人はこちら'; $('ask1').textContent = '自分の名前を押してください'; $('ask2').textContent = '単語が2つ出ます。ほかの人の名前は押さないでください。';
   }
   try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.log)) S = { ...S, ...o }; } catch {}
   // 名簿や単語が変わったら、前に保存した名前・人数・得点は使わない
